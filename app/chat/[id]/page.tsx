@@ -3,17 +3,18 @@ import { ChatContainer } from "./chat-container"
 import { notFound } from "next/navigation"
 
 interface ChatPageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default async function ChatPage({ params }: ChatPageProps) {
-  const { chat, messages } = await getChat(params.id)
+  const { id } = await params
+  const { chat, messages } = await getChat(id)
 
   if (!chat) {
     notFound()
   }
 
-  return <ChatContainer chatId={params.id} initialMessages={messages} chatTitle={chat.title} />
+  return <ChatContainer chatId={id} initialMessages={messages} chatTitle={chat.title} />
 }

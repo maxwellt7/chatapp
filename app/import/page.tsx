@@ -118,10 +118,10 @@ export default function ImportPage() {
   }
 
   // Function to adapt different chat formats to our expected format
-  function adaptChatFormat(data: any): { title: string; messages: Array<{ role: string; content: string }> } {
+  function adaptChatFormat(data: any): { title: string; messages: Array<{ role: "user" | "assistant" | "system"; content: string }> } {
     // Default title
     let title = "Imported Chat " + new Date().toLocaleString()
-    let messages = []
+    let messages: Array<{ role: string; content: string }> = []
 
     // Case 1: Already in our expected format
     if (data.messages && Array.isArray(data.messages)) {
@@ -130,7 +130,7 @@ export default function ImportPage() {
     }
     // Case 2: Array of messages at the root
     else if (Array.isArray(data)) {
-      messages = data.map((msg) => {
+      messages = data.map((msg: any) => {
         // Ensure each message has role and content
         if (!msg.role && (msg.sender || msg.from)) {
           // Map common sender fields to roles
@@ -156,7 +156,7 @@ export default function ImportPage() {
     }
     // Case 3: Simple conversation format
     else if (data.conversation && Array.isArray(data.conversation)) {
-      messages = data.conversation.map((msg) => ({
+      messages = data.conversation.map((msg: any) => ({
         role: msg.role || (msg.isUser ? "user" : "assistant"),
         content: msg.content || msg.text || msg.message || "No content provided",
       }))
@@ -206,23 +206,22 @@ export default function ImportPage() {
     }
 
     // Validate and fix messages
-    const validRoles = ["user", "assistant", "system"]
-    messages = messages.map((msg) => ({
-      role: validRoles.includes(msg.role) ? msg.role : "user",
+    const validRoles = ["user", "assistant", "system"] as const
+    type ValidRole = typeof validRoles[number]
+    const validatedMessages: Array<{ role: ValidRole; content: string }> = messages.map((msg) => ({
+      role: (validRoles.includes(msg.role as ValidRole) ? msg.role : "user") as ValidRole,
       content: typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content),
     }))
 
     // Ensure we have at least one message
-    if (messages.length === 0) {
-      messages = [
-        {
-          role: "user",
-          content: "Imported chat with no messages",
-        },
-      ]
+    if (validatedMessages.length === 0) {
+      validatedMessages.push({
+        role: "user",
+        content: "Imported chat with no messages",
+      })
     }
 
-    return { title, messages }
+    return { title, messages: validatedMessages }
   }
 
   return (

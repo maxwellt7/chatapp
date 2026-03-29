@@ -27,6 +27,3 @@ export function createClientSupabaseClient() {
 
   return supabaseClient
 }
-
-// Export a singleton instance
-export const supabase = createClientSupabaseClient()

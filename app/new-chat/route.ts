@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     const chatId = await createChat()
 
     // Get the host from the request headers
-    const headersList = headers()
+    const headersList = await headers()
     const host = headersList.get("host") || "localhost:3000"
     const protocol = host.includes("localhost") ? "http" : "https"
 
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     console.error("Error creating new chat:", error)
 
     // Get the host from the request headers for the error redirect
-    const headersList = headers()
+    const headersList = await headers()
     const host = headersList.get("host") || "localhost:3000"
     const protocol = host.includes("localhost") ? "http" : "https"
 

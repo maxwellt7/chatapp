@@ -28,5 +28,10 @@ export function createClientSupabaseClient() {
   return supabaseClient
 }
 
-// Export a singleton instance
-export const supabase = createClientSupabaseClient()
+// Export a lazy singleton — defers initialization until first property access
+// so the module can be imported at build time without env vars
+export const supabase = new Proxy({} as ReturnType<typeof createClientSupabaseClient>, {
+  get(_, prop) {
+    return (createClientSupabaseClient() as any)[prop];
+  },
+});

@@ -2,6 +2,8 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { getChats } from "./actions"
 
+export const dynamic = "force-dynamic"
+
 export default async function Home() {
   // Instead of creating a chat and redirecting, we'll show a welcome page
   // with options to create a new chat or view existing ones
